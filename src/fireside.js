@@ -49,10 +49,27 @@ async function main() {
     return;
   }
 
+  if (today < '2027-01-04') {
+    console.log(`Paused until 2027-01-04 (today: ${today}) — skipping.`);
+    return;
+  }
+
   const token = requireEnv('SLACK_BOT_TOKEN');
   const channel = requireEnv('FIRESIDE_CHANNEL');
   const slack = new WebClient(token);
   const channelId = await resolveChannelId(slack, channel);
+
+  if (today === '2027-01-06') {
+    const question = "What's one thing — big or small — you're hoping to do more of in 2027?";
+    console.log(`Posting New Year fireside question: "${question}"`);
+    await slack.chat.postMessage({
+      channel: channelId,
+      text: `🎆 *Fireside Question of the Week*\n\n${question}`,
+    });
+    saveState(STATE_FILE, { usedQuestions: state.usedQuestions, lastPostedDate: today });
+    console.log('Done.');
+    return;
+  }
 
   const { picked: question, usedKeys } = pickUnused(QUESTIONS, state.usedQuestions);
 

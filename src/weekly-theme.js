@@ -64,10 +64,27 @@ async function main() {
     return;
   }
 
+  if (today < '2027-01-04') {
+    console.log(`Paused until 2027-01-04 (today: ${today}) — skipping.`);
+    return;
+  }
+
   const token = requireEnv('SLACK_BOT_TOKEN');
   const channel = requireEnv('WEEKLY_THEME_CHANNEL');
   const slack = new WebClient(token);
   const channelId = await resolveChannelId(slack, channel);
+
+  if (today === '2027-01-04') {
+    const theme = { emoji: '🎉', title: 'How you rang in the New Year', prompt: 'Post a photo from your holiday!' };
+    console.log(`Posting New Year weekly theme: "${theme.title}"`);
+    await slack.chat.postMessage({
+      channel: channelId,
+      text: `${theme.emoji} *This week's theme: ${theme.title}*\nReply in the thread below. ${theme.prompt}`,
+    });
+    saveState(STATE_FILE, { usedThemes: state.usedThemes, lastPostedDate: today });
+    console.log('Done.');
+    return;
+  }
 
   const { picked: theme, usedKeys } = pickUnused(THEMES, state.usedThemes, (t) => t.title);
 

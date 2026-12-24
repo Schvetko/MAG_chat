@@ -51,10 +51,27 @@ async function main() {
     return;
   }
 
+  if (today < '2027-01-04') {
+    console.log(`Paused until 2027-01-04 (today: ${today}) — skipping.`);
+    return;
+  }
+
   const token = requireEnv('SLACK_BOT_TOKEN');
   const channel = requireEnv('THIS_OR_THAT_CHANNEL');
   const slack = new WebClient(token);
   const channelId = await resolveChannelId(slack, channel);
+
+  if (today === '2027-01-08') {
+    const [optionA, optionB] = ['Making resolutions', 'Going with the flow'];
+    console.log(`Posting New Year this-or-that poll: "${optionA}" vs "${optionB}"`);
+    await slack.chat.postMessage({
+      channel: channelId,
+      text: `🆚 *This or That?*\n\n🅰️  ${optionA}\n🅱️  ${optionB}\n\nReact below to vote!`,
+    });
+    saveState(STATE_FILE, { usedPairs: state.usedPairs, lastPostedDate: today });
+    console.log('Done.');
+    return;
+  }
 
   const { picked: pair, usedKeys } = pickUnused(PAIRS, state.usedPairs, (p) => p.join(' vs '));
   const [optionA, optionB] = pair;
